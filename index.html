@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>EPSON iPrint Android直印刷テスト</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+#pdf-content {
+  width: 100mm;
+  height: 148mm;
+  padding: 10mm;
+  background: #f0f0f0;
+  box-sizing: border-box;
+}
+button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<h1>EPSON iPrint 共有印刷テスト</h1>
+<div id="pdf-content">
+  <h2>サンプルPDF</h2>
+  <p>この内容をPDFにしてAndroidの共有機能を使い、EPSON iPrintで印刷します。</p>
+</div>
+
+<button id="btnPdf">iPrintで印刷</button>
+
+<script>
+async function createPdfBlob() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({
+    unit: "mm",
+    format: [100, 148] // 幅×高さ mm
+  });
+
+  await pdf.html(document.querySelector("#pdf-content"), {
+    x: 0,
+    y: 0,
+    width: 100,
+    windowWidth: document.querySelector("#pdf-content").scrollWidth
+  });
+
+  return pdf.output("blob");
+}
+
+document.getElementById("btnPdf").addEventListener("click", async () => {
+  const pdfBlob = await createPdfBlob();
+  const file = new File([pdfBlob], "iprint_sample.pdf", { type: "application/pdf" });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    await navigator.share({
+      files: [file],
+      title: "EPSON iPrint PDF",
+      text: "EPSON iPrintで印刷してください"
+    });
+  } else {
+    alert("このブラウザはファイル共有に対応していません。\nAndroid Chromeでお試しください。");
+  }
+});
+</script>
+
+</body>
+</html>
